@@ -244,7 +244,9 @@ see the button and can enter; name, initials and color theme carry over
 automatically (no second sign-in). The video engine ("SFU") is a separate
 service — deliberately not part of the messenger stack (own compose project,
 mediasoup, ports TCP 9443 + UDP 40000–40100). Contract and room model:
-`docs/RTC-SFU.md` in the messenger repo.
+`docs/RTC-SFU.md` in the messenger repo. **Run your own SFU** — the
+deployment files (pull-compose, `.env.sample`) live in the public
+[schmoose-live repo](https://github.com/DerDast3/schmoose-live).
 
 **`.env`:**
 
