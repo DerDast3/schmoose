@@ -303,6 +303,14 @@ appear, check these top-down:**
    - `docker compose up -d` (recreate), then re-run the container fetch
      probe from step 1 — expect `REACHABLE 401` (401 = reached the SFU,
      key check fired — correct for a probe key).
+   - **Persistence — the commands above die on reboot.** Make them stick:
+     - sysctl: drop it into a file instead (persistent by mechanism):
+       `echo 'net.ipv6.conf.all.forwarding=1' > /etc/sysctl.d/99-schmoose-live.conf`
+       (then `sysctl --system` once)
+     - ip6tables: either `apt install iptables-persistent && netfilter-persistent save`,
+       or an idempotent script in your boot path (the messenger repo's
+       `deploy/fw-7443.sh` is the pattern: checks rules with `-C` before
+       adding with `-I`, safe to re-run every boot)
    - Caveat: docker's embedded DNS can break on dual-stack networks
      (docker 29) — if service names stop resolving, pin static IPs in
      the services and use literal addresses in `DATABASE_URL` etc.
