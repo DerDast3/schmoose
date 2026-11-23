@@ -285,6 +285,27 @@ appear, check these top-down:**
    must run with `AUTH_MODE=ticket` (it fail-fasts otherwise), and its
    config carries `SCHMOOSE_URL=https://<PUBLIC_HOST>` + the same
    `API_KEY`.
+7. **502 `fetch failed (ENETUNREACH)`** → your SFU lives in a network the
+   server container cannot route to — in practice: the SFU is
+   **IPv6-only** (no A record) and the container network is v4-only. The
+   server container needs **v6 outbound**:
+   - compose: uncomment `enable_ipv6: true` + the `ipam` subnet for the
+     `frontend` network (see the comment block in `docker-compose.yml`)
+   - host: NAT the container prefix out your public interface and allow
+     forwarding:
+     ```sh
+     sysctl -w net.ipv6.conf.all.forwarding=1
+     ip6tables -t nat -A POSTROUTING -s fd00:5a0::/64 -o <if> -j MASQUERADE
+     ip6tables -A FORWARD -s fd00:5a0::/64 -j ACCEPT
+     ip6tables -A FORWARD -d fd00:5a0::/64 -m conntrack \
+       --ctstate ESTABLISHED,RELATED -j ACCEPT
+     ```
+   - `docker compose up -d` (recreate), then re-run the container fetch
+     probe from step 1 — expect `REACHABLE 401` (401 = reached the SFU,
+     key check fired — correct for a probe key).
+   - Caveat: docker's embedded DNS can break on dual-stack networks
+     (docker 29) — if service names stop resolving, pin static IPs in
+     the services and use literal addresses in `DATABASE_URL` etc.
 
 ## Firewall
 

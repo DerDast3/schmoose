@@ -138,5 +138,18 @@ services:
     networks: [frontend]
 
 networks:
-  frontend: {}
+  # D105/2026-11: if your SFU is IPv6-only (no A record), the server
+  # container needs v6 outbound or every join fails with 502
+  # sfu_error/fetch failed (ENETUNREACH). Uncomment enable_ipv6 + the
+  # ipam subnet, then add host-side NAT (README "Video — Schmoose Live",
+  # checklist step 7):
+  #   ip6tables -t nat -A POSTROUTING -s fd00:5a0::/64 -o <if> -j MASQUERADE
+  # Caveat (D79): docker's embedded DNS can break on dual-stack networks
+  # (docker 29) — if service names stop resolving, pin static IPs in the
+  # services and use literal addresses in DATABASE_URL etc.
+  frontend:
+    # enable_ipv6: true
+    # ipam:
+    #   config:
+    #     - subnet: fd00:5a0::/64
   database: {}
