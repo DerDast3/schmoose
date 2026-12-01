@@ -68,6 +68,10 @@ services:
       # sign-in — sessions older than this are signed out first (default 15,
       # 0 disables the freshness requirement)
       LOGIN_FILE_FRESH_MINUTES: "${LOGIN_FILE_FRESH_MINUTES:-15}"
+      # D108: seed behavior on boot (default false = seed accounts only on
+      # a fresh/empty database; true = re-apply seed accounts every boot —
+      # e.g. to recover a lost admin password, then set false again)
+      INITIALSEED: "${INITIALSEED:-false}"
       # D105 "Schmoose Live": video rooms as a separate SFU service
       # (docs/RTC-SFU.md in the messenger repo) — empty URL = disabled
       # (no video button). The API key must match the SFU's API_KEY.

@@ -16,6 +16,7 @@ images.
 
 **Contents:** [What you get](#what-you-get) · [Requirements](#requirements) ·
 [Quick start](#quick-start) · [User management](#user-management--three-ways) ·
+[Seed accounts & recovery](#seed-accounts--recovery-initialseed) ·
 [SSO (OIDC)](#single-sign-on-oidc) · [Video "Schmoose Live"](#video--schmoose-live-optional) ·
 [Integrations](#integrations--admin-guide-mail-http-triggers-ingress) ·
 [Mobile app (PWA)](#install-as-a-mobile-app-pwa) ·
@@ -234,6 +235,32 @@ uploaded an own avatar.
 Accounts are created automatically on first SSO login (JIT) with the
 provider's email as their identity; such accounts have no local password and
 sign in via SSO only.
+
+## Seed accounts & recovery (`INITIALSEED`)
+
+On the very first boot of an **empty** database, Schmoose seeds the
+accounts `admin` (password = `ADMIN_PASSWORD`), `john.doe`, `jane.day`
+and `big.black` (passwords `debug-…`). From then on the seed accounts
+are **never touched again** — `INITIALSEED` defaults to `false`:
+
+- a locally changed admin password or enabled 2FA **survives restarts**
+- editing `ADMIN_PASSWORD` in `.env` afterwards is **inert**
+- deactivated or deleted seed accounts stay that way
+
+**Locked out? (admin password lost)** With server access the recovery
+takes three steps:
+
+1. Set `INITIALSEED=true` in `.env`, restart the stack — the seed
+   accounts are re-applied: `admin`'s password is back to
+   `ADMIN_PASSWORD`, 2FA is wiped, deactivated seed accounts are
+   re-activated, missing seed accounts re-created.
+2. Sign in as `admin`, set a password you know (Profile & security).
+   You are now signed in — note the next step resets this again.
+3. Set `INITIALSEED=false` and restart. From now on your chosen password
+   holds (until you repeat the recovery).
+
+Server access is the trust boundary here — whoever can edit `.env` and
+restart the stack is an admin anyway.
 
 ## Video — "Schmoose Live" (optional)
 
