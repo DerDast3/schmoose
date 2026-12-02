@@ -16,6 +16,7 @@ images.
 
 **Contents:** [What you get](#what-you-get) · [Requirements](#requirements) ·
 [Quick start](#quick-start) · [User management](#user-management--three-ways) ·
+[Admin accounts](#admin-accounts-admin_emails) ·
 [Seed accounts & recovery](#seed-accounts--recovery-initialseed) ·
 [SSO (OIDC)](#single-sign-on-oidc) · [Video "Schmoose Live"](#video--schmoose-live-optional) ·
 [Integrations](#integrations--admin-guide-mail-http-triggers-ingress) ·
@@ -261,6 +262,37 @@ takes three steps:
 
 Server access is the trust boundary here — whoever can edit `.env` and
 restart the stack is an admin anyway.
+
+### Admin accounts (`ADMIN_EMAILS`)
+
+Accounts whose **email** is listed in `ADMIN_EMAILS` (comma-separated)
+carry the admin role: they see the **"Admin — users"** entry in the
+profile menu (last sign-in per account, revoke access, deactivate
+accounts). The role is **synced on every boot**:
+
+- the match runs on the users' **email column** (case-insensitive) —
+  NOT on the username (JIT usernames can look odd, e.g. an email
+  `dast@dialogika.de` may have become the username `dastdialogika.de`)
+- the variable **must pass through `docker-compose.yml`**
+  (`ADMIN_EMAILS: "${ADMIN_EMAILS:-}"` on the server service) — without
+  it the server never sees the list and nobody is promoted
+- accounts with `is_admin` whose email is **not** in the list are
+  **demoted on boot** — add every admin you want to keep BEFORE the
+  next `docker compose up -d`
+
+**Troubleshooting "I'm not an admin":**
+
+```sh
+grep ADMIN_EMAILS docker-compose.yml        # 1. passthrough present?
+docker compose exec server printenv ADMIN_EMAILS   # 2. reached the container?
+docker compose exec postgres psql -U messenger -d messenger \
+  -c "SELECT username, email, is_admin FROM users WHERE email ILIKE '%<your>%';"
+                                            # 3. does the DB email match the .env entry?
+docker compose logs server | grep seed      # "[seed] N account(s) promoted to admin"
+```
+
+After changing `.env`: `docker compose up -d` (recreate — a plain restart
+does not re-read the environment), then hard-reload the browser tab.
 
 ## Video — "Schmoose Live" (optional)
 

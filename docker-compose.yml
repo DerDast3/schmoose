@@ -68,6 +68,12 @@ services:
       # sign-in — sessions older than this are signed out first (default 15,
       # 0 disables the freshness requirement)
       LOGIN_FILE_FRESH_MINUTES: "${LOGIN_FILE_FRESH_MINUTES:-15}"
+      # D91: accounts whose email is listed here get is_admin=true on every
+      # boot (syncAdminEmails — match on the users.email column,
+      # case-insensitive; accounts NOT in the list are demoted from admin
+      # on boot). The variable MUST pass through compose (this line) or
+      # the server never sees it.
+      ADMIN_EMAILS: "${ADMIN_EMAILS:-}"
       # D108: seed behavior on boot (default false = seed accounts only on
       # a fresh/empty database; true = re-apply seed accounts every boot —
       # e.g. to recover a lost admin password, then set false again)
