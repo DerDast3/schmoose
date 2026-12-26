@@ -19,6 +19,7 @@ images.
 [Admin accounts](#admin-accounts-admin_emails) ·
 [Seed accounts & recovery](#seed-accounts--recovery-initialseed) ·
 [SSO (OIDC)](#single-sign-on-oidc) · [Video "Schmoose Live"](#video--schmoose-live-optional) ·
+[Architecture](docs/ARCHITECTURE.md) ·
 [Integrations](#integrations--admin-guide-mail-http-triggers-ingress) ·
 [Mobile app (PWA)](#install-as-a-mobile-app-pwa) ·
 [QR device pairing](#connecting-your-phone--qr-device-pairing-step-by-step) ·
@@ -305,7 +306,9 @@ service — deliberately not part of the messenger stack (own compose project,
 mediasoup, ports TCP 9443 + UDP 40000–40100). Contract and room model:
 `docs/RTC-SFU.md` in the messenger repo. **Run your own SFU** — the
 deployment files (pull-compose, `.env.sample`) live in the public
-[schmoose-live repo](https://github.com/DerDast3/schmoose-live).
+[schmoose-live repo](https://github.com/DerDast3/schmoose-live). How the
+pieces talk — topology, sign-in flows, the video ticket sequence — is
+drawn in [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md).
 
 **`.env`:**
 
